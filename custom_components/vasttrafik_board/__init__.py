@@ -21,7 +21,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Serve the Lovelace card and load it automatically (no manual resource)."""
     js = Path(__file__).parent / "www" / "vasttrafik-board-card.js"
     await hass.http.async_register_static_paths([StaticPathConfig(CARD_URL, str(js), False)])
-    add_extra_js_url(hass, f"{CARD_URL}?v=0.1.4")
+    add_extra_js_url(hass, f"{CARD_URL}?v=0.1.5")
     return True
 
 

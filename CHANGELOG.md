@@ -1,0 +1,20 @@
+# Changelog
+
+## 0.1.5
+- New icon: the Material bus glyph in Västtrafik yellow and blue (plus dark-theme variants).
+
+## 0.1.4
+- Departure board scales to the space it gets and has a `fullscreen` option for panel views.
+
+## 0.1.3
+- Shows Traffic Situations v1 notices for the stop and the lines serving it (active now or starting within 3 days).
+
+## 0.1.2
+- Flat, cleaner board design; fixed the literal `${T.min}` label.
+- New disruption binary sensor per stop (cancelled or 5+ minutes late departures, and traffic notices).
+
+## 0.1.1
+- Card picker pre-fills the integration's sensors. English-first docs and setup guide.
+
+## 0.1.0
+- First release: departures per platform with minutes left, delays and walking-time colours.
