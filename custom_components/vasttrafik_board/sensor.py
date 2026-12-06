@@ -1,4 +1,4 @@
-"""One sensor per platform (läge): minutes to the next catchable departure."""
+"""One sensor per platform: minutes to the next non-cancelled departure."""
 
 from __future__ import annotations
 
@@ -44,8 +44,8 @@ class VasttrafikPlatformSensor(CoordinatorEntity[VasttrafikCoordinator], SensorE
         b = self._board
         plat = b.get("platform") or "?"
         dest = b.get("destination")
-        base = f"{self._stop_name} läge {plat}"
-        return f"{base} mot {dest}" if dest else base
+        base = f"{self._stop_name} platform {plat}"
+        return f"{base} to {dest}" if dest else base
 
     @property
     def native_value(self) -> int | None:

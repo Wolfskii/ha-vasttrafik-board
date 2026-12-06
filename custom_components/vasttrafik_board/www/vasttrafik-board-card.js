@@ -1,12 +1,17 @@
-/* Västtrafik avgångstavla - custom:vasttrafik-board-card
- * Visar nästa avgångar per läge (A/B) i stil med Västtrafiks hållplatstavla.
- * Config: entities: [sensor.<läge A>, sensor.<läge B>], title: valfri rubrik */
+/* Västtrafik departure board - custom:vasttrafik-board-card
+ * Shows the next departures per platform in the style of Västtrafik's stop boards.
+ * Config: entities: [sensor.<platform A>, sensor.<platform B>], title: optional heading */
 const COLORS = { red: '#ff5252', orange: '#ff9800', yellow: '#ffd740', green: '#4cd964', grey: '#8a8f98' };
-const LABEL = { red: 'Hinns ej', orange: 'Skynda', yellow: 'Precis', green: 'Gott om tid', grey: 'Inställd' };
+const I18N = {
+  en: { red: "Can't make it", orange: 'Hurry', yellow: 'Just in time', green: 'Plenty of time', grey: 'Cancelled',
+        names: ['Next', 'Then', 'After'], platform: 'Platform', bus: 'Bus', none: 'No departures right now', canc: 'Canc.', now: 'Now', min: 'min', fallback: 'Västtrafik' },
+  sv: { red: 'Hinns ej', orange: 'Skynda', yellow: 'Precis', green: 'Gott om tid', grey: 'Inställd',
+        names: ['Nästa', 'Därefter', 'Sedan'], platform: 'Läge', bus: 'Buss', none: 'Inga avgångar just nu', canc: 'Inst.', now: 'Nu', min: 'min', fallback: 'Västtrafik' },
+};
 
 class VasttrafikBoardCard extends HTMLElement {
   setConfig(config) {
-    if (!config.entity && !(config.entities && config.entities.length)) throw new Error('entity eller entities krävs');
+    if (!config.entity && !(config.entities && config.entities.length)) throw new Error('entity or entities is required');
     this._config = config;
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     this._render();
@@ -19,6 +24,7 @@ class VasttrafikBoardCard extends HTMLElement {
   _now() { return new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }); }
   _render() {
     if (!this._config || !this.shadowRoot) return;
+    const T = I18N[((this._hass && this._hass.language) || 'en').slice(0, 2)] || I18N.en;
     const ids = this._config.entities || [this._config.entity];
     const board = ids.map(id => this._hass && this._hass.states[id]).filter(Boolean).map(st => ({
       platform: st.attributes.platform, line: st.attributes.line, destination: st.attributes.destination,
@@ -26,24 +32,24 @@ class VasttrafikBoardCard extends HTMLElement {
     const situations = board.flatMap(b => b.situations).filter((v, i, a) => a.findIndex(x => x.title === v.title) === i);
     const first = ids.map(id => this._hass && this._hass.states[id]).find(Boolean);
     const n = Math.max(1, ...board.map(b => b.departures.length), 1);
-    const names = ['Nästa', 'Därefter', 'Sedan'];
-    const title = this._config.title || (first && first.attributes.stop) || 'Västtrafik';
+    const names = T.names;
+    const title = this._config.title || (first && first.attributes.stop) || T.fallback;
     const cell = (d, i) => {
       if (!d) return `<div class="cell empty">–</div>`;
       const col = COLORS[d.color] || COLORS.grey;
-      const big = d.cancelled ? 'Inst.' : (d.minutes < 1 ? 'Nu' : d.minutes);
+      const big = d.cancelled ? T.canc : (d.minutes < 1 ? T.now : d.minutes);
       const late = !d.cancelled && d.delay >= 2 ? `<span class="late">+${d.delay}</span>` : '';
-      return `<div class="cell ${i === 0 ? 'first' : ''}" style="--c:${col}" title="${LABEL[d.color] || ''}">
-        <div class="big">${big}${d.cancelled || d.minutes < 1 ? '' : '<small>min</small>'}</div>
+      return `<div class="cell ${i === 0 ? 'first' : ''}" style="--c:${col}" title="${T[d.color] || ''}">
+        <div class="big">${big}${d.cancelled || d.minutes < 1 ? '' : '<small>${T.min}</small>'}</div>
         <div class="sub">${d.time}${late}</div></div>`;
     };
     const rows = board.map(g => `
       <div class="row">
         <div class="badge">${g.line || '60'}</div>
-        <div class="dest"><div class="name">${g.destination || '–'}</div><div class="mode">Buss · läge ${g.platform}</div></div>
+        <div class="dest"><div class="name">${g.destination || '–'}</div><div class="mode">${T.bus} · ${T.platform} ${g.platform}</div></div>
         <div class="times">${Array.from({ length: n }, (_, i) => cell(g.departures && g.departures[i], i)).join('')}</div>
         <div class="plat">${g.platform}</div>
-      </div>`).join('') || `<div class="none">Inga avgångar just nu</div>`;
+      </div>`).join('') || `<div class="none">${T.none}</div>`;
     this.shadowRoot.innerHTML = `
       <style>
         ha-card{background:linear-gradient(160deg,#1f242c,#171b21);color:#fff;border-radius:20px;padding:16px 18px;overflow:hidden}
@@ -72,13 +78,13 @@ class VasttrafikBoardCard extends HTMLElement {
       </style>
       <ha-card style="--n:${n}">
         <div class="head"><div class="t">${title}</div><div class="clock" id="clock">${this._now()}</div></div>
-        <div class="cols"><span></span><span></span><div class="names">${Array.from({ length: n }, (_, i) => `<span>${names[i] || ''}</span>`).join('')}</div><span>Läge</span></div>
+        <div class="cols"><span></span><span></span><div class="names">${Array.from({ length: n }, (_, i) => `<span>${names[i] || ''}</span>`).join('')}</div><span>${T.platform}</span></div>
         ${rows}
         ${situations.map(s => `<div class="warn">⚠️ <b>${s.title}</b>${s.description ? ' – ' + s.description : ''}</div>`).join('')}
-        <div class="legend">${['green','yellow','orange','red'].map(k => `<span><i style="background:${COLORS[k]}"></i>${LABEL[k]}</span>`).join('')}</div>
+        <div class="legend">${['green','yellow','orange','red'].map(k => `<span><i style="background:${COLORS[k]}"></i>${T[k]}</span>`).join('')}</div>
       </ha-card>`;
   }
 }
 customElements.define('vasttrafik-board-card', VasttrafikBoardCard);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: 'vasttrafik-board-card', name: 'Västtrafik avgångstavla', description: 'Nästa avgångar per läge' });
+window.customCards.push({ type: 'vasttrafik-board-card', name: 'Västtrafik departure board', description: 'Next departures per platform' });

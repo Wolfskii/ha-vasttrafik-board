@@ -11,7 +11,7 @@ CONF_KEY = "key"
 CONF_SECRET = "secret"
 CONF_STOP_GID = "stop_gid"
 CONF_STOP_NAME = "stop_name"
-CONF_STOP_POINTS = "stop_points"  # list of stop point gids (platforms/lägen)
+CONF_STOP_POINTS = "stop_points"  # list of stop point gids (platforms)
 
 CONF_WALK_FAST = "walk_fast"
 CONF_WALK_NORMAL = "walk_normal"

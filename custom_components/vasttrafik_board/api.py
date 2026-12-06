@@ -81,7 +81,7 @@ class VasttrafikClient:
         return data.get("results", [])
 
     async def stop_points(self, stop_gid: str) -> list[dict[str, Any]]:
-        """Platforms (lägen) of a stop area, found via its upcoming departures."""
+        """Platforms of a stop area, found via its upcoming departures."""
         data = await self._get(
             f"{PR_URL}/stop-areas/{stop_gid}/departures",
             {"limit": 100, "timeSpanInMinutes": 720},

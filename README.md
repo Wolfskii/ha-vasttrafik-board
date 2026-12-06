@@ -1,30 +1,44 @@
 # Västtrafik Board
 
-Home Assistant custom integration (HACS) som visar en avgångstavla för en Västtrafik-hållplats, i stil med Västtrafiks egna tavlor men med de de närmaste avgångarna per läge (antal väljs själv, standard 3) (A/B …), minuter kvar, förseningar/inställda och **färg efter hur lång tid det tar att gå dit**.
+Västtrafik departure board for Home Assistant: upcoming departures per platform with minutes left, delays, and colours showing whether you can make it from home.
 
-## Installera (HACS)
-1. HACS → ⋮ → *Anpassade databaser* → lägg till `https://github.com/Wolfskii/ha-vasttrafik-board` som typ **Integration**.
-2. Ladda ner *Västtrafik Board*, starta om Home Assistant.
-3. Inställningar → Enheter och tjänster → Lägg till integration → *Västtrafik Board*:
-   nyckel + hemlighet (Västtrafiks utvecklarkonto, Planera Resa v4) → sök hållplats → välj lägen → gångtider.
-4. Kortet laddas automatiskt. Lägg till på en dashboard:
+It looks like the stop boards Västtrafik uses, with one row per platform (A, B …), a configurable number of upcoming departures per row (default 3), delay and cancellation info, and a colour for each departure based on how long it takes you to walk to the stop.
+
+## Install (HACS)
+1. HACS → ⋮ → *Custom repositories* → add `https://github.com/Wolfskii/ha-vasttrafik-board` with type **Integration**.
+2. Download *Västtrafik Board* and restart Home Assistant.
+3. Settings → Devices & services → Add integration → *Västtrafik Board*:
+   key + secret (from your Västtrafik developer account, Planera Resa v4 API) → search for a stop → choose platforms → walking times.
+4. The card loads automatically. Add it to a dashboard:
 
 ```yaml
 type: custom:vasttrafik-board-card
 entities:
-  - sensor.overasvallen_goteborg_lage_a_mot_fredriksdal
-  - sensor.overasvallen_goteborg_lage_b_mot_redbergsplatsen
+  - sensor.overasvallen_goteborg_platform_a_to_fredriksdal
+  - sensor.overasvallen_goteborg_platform_b_to_redbergsplatsen
 ```
 
-## Färger (gångtid ställs in under *Konfigurera*)
-| Färg | Betydelse |
-|---|---|
-| Röd | Under snabb gångtid – hinns inte |
-| Orange | Mellan snabb och normal gångtid – hinns om du skyndar |
-| Gul | Normal gångtid upp till +2 min – precis |
-| Grön | Gott om tid |
-| Grå | Inställd |
+The card follows your Home Assistant language (English or Swedish). Optional `title:` overrides the heading.
 
-## Trafikstörningar
-Kräver att din Västtrafik-app prenumererar på *Traffic Situations API*. Utan det visas inga varningar (inget fel).
-Sensorerna har attribut `departures` och `traffic_situations`.
+## Options (Configure)
+- **Departures to show** per platform, default 3.
+- **Walking time, fast** and **walking time, normal** in minutes.
+- **Only lines** (optional), e.g. `60,16`.
+
+## Colours
+| Colour | Meaning |
+|---|---|
+| Red | Less than your fast walking time: you won't make it |
+| Orange | Between fast and normal walking time: only if you hurry |
+| Yellow | Normal walking time up to +2 minutes: just in time |
+| Green | Plenty of time |
+| Grey | Cancelled |
+
+## Entities
+One sensor per platform. The state is the minutes until the next non-cancelled departure. Attributes: `departures` (time, planned, minutes, delay, cancelled, colour), `line`, `destination`, `platform`, `stop` and `traffic_situations`.
+
+## Traffic disruptions
+Needs your Västtrafik application to be subscribed to the *Traffic Situations API*. Without it no warnings are shown (and no error is raised).
+
+## Disclaimer
+Unofficial. Not affiliated with Västtrafik. Data from Västtrafik's open APIs.

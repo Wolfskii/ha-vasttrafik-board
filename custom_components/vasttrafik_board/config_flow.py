@@ -128,7 +128,7 @@ class VasttrafikBoardConfigFlow(ConfigFlow, domain=DOMAIN):
                 },
             )
         options = [
-            {"value": p["gid"], "label": f"Läge {p.get('platform') or '?'}"} for p in self._points
+            {"value": p["gid"], "label": f"Platform {p.get('platform') or '?'}"} for p in self._points
         ]
         return self.async_show_form(
             step_id="platforms",
