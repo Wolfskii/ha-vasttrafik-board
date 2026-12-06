@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.6
+- Icon colours: white bus on a #0079b4 background.
+
 ## 0.1.5
 - New icon: the Material bus glyph in Västtrafik yellow and blue (plus dark-theme variants).
 
