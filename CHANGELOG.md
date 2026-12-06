@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8
+- Departure columns are left-aligned with their headers (Next / Then / After); the colour dot hangs to the left.
+- Responsive steps by card width: tighter spacing, smaller text, then "min" and the bus tag are hidden, then the legend.
+
 ## 0.1.7
 - Fullscreen: only the background fills the view; rows stay at the top with normal spacing instead of being spread over the height.
 
