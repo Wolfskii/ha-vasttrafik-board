@@ -19,7 +19,7 @@ entities:
   - sensor.overasvallen_goteborg_platform_b_to_redbergsplatsen
 ```
 
-The card follows your Home Assistant language (English or Swedish) and scales with the space it gets. Options:
+The card follows your Home Assistant language (English or Swedish; other languages fall back to English). Notice texts from Västtrafik themselves are shown as Västtrafik writes them (Swedish) and scales with the space it gets. Options:
 - `title:` overrides the heading.
 - `legend: false` hides the colour legend.
 - `fullscreen: true` fills the whole view edge to edge with no border. Use it on a dashboard view of type *Panel* (one card, whole screen).
@@ -55,13 +55,13 @@ In a normal dashboard column or card, leave `fullscreen` out and the board keeps
 - **Only lines** (optional), e.g. `60,16`.
 
 ## Colours
-| Colour | Meaning |
-|---|---|
-| Red | Less than your fast walking time: you won't make it |
-| Orange | Between fast and normal walking time: only if you hurry |
-| Yellow | Normal walking time up to +2 minutes: just in time |
-| Green | Plenty of time |
-| Grey | Cancelled |
+| Icon (Home Assistant / Material Design Icons) | Colour | Meaning |
+|---|---|---|
+| `mdi:close-circle-outline` | Red | Less than your fast walking time: you won't make it |
+| `mdi:run-fast` | Orange | Between fast and normal walking time: only if you hurry |
+| `mdi:run` | Yellow | Normal walking time up to +2 minutes: just in time |
+| `mdi:walk` | Green | Plenty of time |
+| `mdi:bus-alert` | Grey | Cancelled |
 
 ## Entities
 - One **sensor per platform**: state is the minutes until the next non-cancelled departure. Attributes: `departures` (time, planned, minutes, delay, cancelled, colour), `line`, `destination`, `platform`, `stop`, `issues`, `traffic_situations`.

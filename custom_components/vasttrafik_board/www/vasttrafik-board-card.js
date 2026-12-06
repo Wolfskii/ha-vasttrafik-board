@@ -8,6 +8,9 @@
  */
 const COLORS = { red: '#e5484d', orange: '#f5a524', yellow: '#e8c547', green: '#3fb950', grey: '#8b949e' };
 
+// Material Design Icons (built into Home Assistant): how much of a rush the walk is.
+const ICONS = { red: 'mdi:close-circle-outline', orange: 'mdi:run-fast', yellow: 'mdi:run', green: 'mdi:walk', grey: 'mdi:bus-alert' };
+
 const I18N = {
   en: {
     red: "Can't make it", orange: 'Hurry', yellow: 'Just in time', green: 'Plenty of time', grey: 'Cancelled',
@@ -47,7 +50,7 @@ class VasttrafikBoardCard extends HTMLElement {
   connectedCallback() { this._t = setInterval(() => this._tick(), 15000); }
   disconnectedCallback() { clearInterval(this._t); }
   _tick() { const c = this.shadowRoot && this.shadowRoot.getElementById('clock'); if (c) c.textContent = this._now(); }
-  _now() { return new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }); }
+  _now() { return new Date().toLocaleTimeString((this._hass && this._hass.language) || 'en', { hour: '2-digit', minute: '2-digit', hour12: false }); }
 
   _render() {
     if (!this._config || !this.shadowRoot) return;
@@ -82,7 +85,7 @@ class VasttrafikBoardCard extends HTMLElement {
       const unit = d.cancelled || d.minutes < 1 ? '' : `<span class="unit">${T.min}</span>`;
       const late = !d.cancelled && d.delay >= 2 ? `<span class="late">+${d.delay}</span>` : '';
       return `<div class="cell${d.cancelled ? ' cancelled' : ''}">
-        <div class="num"><i class="dot" style="background:${col}"></i>${esc(big)}${unit}</div>
+        <div class="num"><ha-icon class="ico" icon="${ICONS[d.color] || ICONS.grey}" style="color:${col}"></ha-icon>${esc(big)}${unit}</div>
         <div class="sub">${esc(d.time)}${late}</div></div>`;
     };
     const rows = board.map((g) => `
@@ -98,7 +101,7 @@ class VasttrafikBoardCard extends HTMLElement {
       </div>`).join('') || `<div class="none">${T.none}</div>`;
 
     const legend = this._config.legend === false ? '' :
-      `<div class="legend">${['green', 'yellow', 'orange', 'red'].map((k) => `<span><i class="dot" style="background:${COLORS[k]}"></i>${T[k]}</span>`).join('')}</div>`;
+      `<div class="legend">${['green', 'yellow', 'orange', 'red'].map((k) => `<span><ha-icon icon="${ICONS[k]}" style="color:${COLORS[k]}"></ha-icon>${T[k]}</span>`).join('')}</div>`;
 
     const full = this._config.fullscreen === true;
     this.shadowRoot.innerHTML = `
@@ -123,14 +126,14 @@ class VasttrafikBoardCard extends HTMLElement {
         .full .row > * { margin: 1.3em 0; }
         .hd { margin-top: .4em; padding-bottom: .5em; font-size: .85em; font-weight: 600; color: var(--secondary-text-color); text-align: left; }
         .hd.sp { grid-column: 1 / 3; }
-        .hd.col { padding-left: 1.2em; }
+        .hd.col { padding-left: 1.6em; }
         .hd.plat-h { text-align: center; }
         .badge { background: #ffff50; color: #0061eb; font-weight: 800; font-size: 1.7em; line-height: 1; min-width: 1.6em; text-align: center; padding: .4em .35em; border-radius: .22em; box-sizing: border-box; }
         .name { font-size: 1.45em; font-weight: 700; line-height: 1.15; }
         .mode { display: inline-flex; align-items: center; gap: .3em; margin-top: .35em; padding: .1em .6em .1em .3em; border-radius: .4em; font-size: .78em; font-weight: 600; color: var(--secondary-text-color); background: var(--secondary-background-color); }
         .mode ha-icon { --mdc-icon-size: 1.2em; }
-        .cell { position: relative; padding-left: 1.2em; text-align: left; }
-        .cell .dot { position: absolute; left: .12em; top: .4em; }
+        .cell { position: relative; padding-left: 1.6em; text-align: left; }
+        .cell .ico { position: absolute; left: -.1em; top: .55em; --mdc-icon-size: 1.15em; }
         .num { display: inline-flex; align-items: baseline; gap: .35em; font-size: 2.1em; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
         .cell.cancelled .num { font-size: 1.1em; color: var(--secondary-text-color); text-decoration: line-through; }
         .unit { font-size: .38em; font-weight: 500; color: var(--secondary-text-color); margin-left: -.2em; }
@@ -143,7 +146,7 @@ class VasttrafikBoardCard extends HTMLElement {
         .notice ha-icon { --mdc-icon-size: 1.3em; flex: none; }
         .legend { display: flex; gap: 1.4em; flex-wrap: wrap; margin-top: 1em; font-size: .75em; color: var(--secondary-text-color); }
         .legend span { display: inline-flex; align-items: center; gap: .5em; }
-        .legend .dot { width: .75em; height: .75em; }
+        .legend ha-icon { --mdc-icon-size: 1.4em; }
         .none { grid-column: 1 / -1; padding: 1.2em 0; color: var(--secondary-text-color); }
         /* Responsive ladder, driven by the card's own width (not the screen). */
         @container (max-width: 720px) { .num { gap: .15em; } .unit { margin-left: 0; } .table { column-gap: .8em; } }
@@ -152,7 +155,7 @@ class VasttrafikBoardCard extends HTMLElement {
           .full .board { padding: 1.4em 1.4em 1.2em; }
           .row > * { margin: .8em 0; } .full .row > * { margin: .9em 0; }
           .table { --colmin: 4.8em; column-gap: .6em; }
-          .cell, .hd.col { padding-left: 1em; }
+          .cell, .hd.col { padding-left: 1.4em; }
         }
         @container (max-width: 460px) {
           .unit { display: none; }               /* hide "min" first, the numbers stay readable */

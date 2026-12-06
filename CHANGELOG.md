@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.11
+- The walking-time dot is now a person icon from Home Assistant's built-in icons (walk, run, run-fast, close), in the departures and in the legend.
+- Clock follows the Home Assistant language. New preview screenshot.
+
 ## 0.1.10
 - Fix: column headers (Next / Then / After) now line up exactly with the numbers below them. Header and rows share one grid.
 
