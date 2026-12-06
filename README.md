@@ -22,7 +22,7 @@ The card follows your Home Assistant language (English or Swedish). Optional `ti
 ## Getting your Västtrafik API credentials
 1. Create an account or log in at the [Västtrafik developer portal](https://developer.vasttrafik.se/) (*Logga in* / *Skapa konto*).
 2. Open [Applications](https://developer.vasttrafik.se/applications) (*Applikationer*) and create an application (*Skapa applikation*) if you have none.
-3. Subscribe the application to **Planera Resa v4** (*Prenumerera på nytt API*). Also subscribe to **TrafficSituations v1** if you want disruption warnings.
+3. Subscribe the application to **Planera Resa v4** (*Prenumerera på nytt API*). Also subscribe to **Traffic Situations v1** (*Störning v1* in Swedish) if you want disruption warnings.
 4. Copy the **Key** (*Nyckel* / *Klientidentifierare*, client id) and the **Secret** (*Hemlighet* / *Klienthemlighet*, client secret) into the setup form.
 
 ## Options (Configure)
@@ -43,7 +43,7 @@ The card follows your Home Assistant language (English or Swedish). Optional `ti
 One sensor per platform. The state is the minutes until the next non-cancelled departure. Attributes: `departures` (time, planned, minutes, delay, cancelled, colour), `line`, `destination`, `platform`, `stop` and `traffic_situations`.
 
 ## Traffic disruptions
-Needs your Västtrafik application to be subscribed to the *Traffic Situations API*. Without it no warnings are shown (and no error is raised).
+Needs your Västtrafik application to be subscribed to the *Traffic Situations v1* API (*Störning v1* in Swedish). Without it no warnings are shown (and no error is raised).
 
 ## Disclaimer
 Unofficial. Not affiliated with Västtrafik. Data from Västtrafik's open APIs.

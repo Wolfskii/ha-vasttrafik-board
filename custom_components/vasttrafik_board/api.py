@@ -105,7 +105,7 @@ class VasttrafikClient:
         return data.get("results", [])
 
     async def traffic_situations(self, stop_gid: str) -> list[dict[str, Any]]:
-        """Best effort: needs the Traffic Situations API on the developer app."""
+        """Best effort: needs the Traffic Situations v1 API (Störning v1) on the developer app."""
         try:
             data = await self._get(f"{TS_URL}/traffic-situations/stoparea/{stop_gid}")
         except VasttrafikApiError as err:
