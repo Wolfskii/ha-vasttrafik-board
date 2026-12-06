@@ -31,6 +31,7 @@ from .const import (
 COUNT = selector.NumberSelector(
     selector.NumberSelectorConfig(min=1, max=10, step=1, mode="box")
 )
+SEARCH_AGAIN = "__search_again__"
 WALK = selector.NumberSelector(
     selector.NumberSelectorConfig(min=0.5, max=30, step=0.5, unit_of_measurement="min", mode="box")
 )
@@ -82,6 +83,8 @@ class VasttrafikBoardConfigFlow(ConfigFlow, domain=DOMAIN):
             except VasttrafikApiError:
                 errors["base"] = "cannot_connect"
             else:
+                if len(self._stops) == 1:  # exactly one match: skip the picker
+                    return await self._select_stop(self._stops[0]["gid"])
                 if self._stops:
                     return await self.async_step_pick_stop()
                 errors["base"] = "no_stops"
@@ -94,11 +97,9 @@ class VasttrafikBoardConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_pick_stop(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             gid = user_input[CONF_STOP_GID]
-            name = next(s["name"] for s in self._stops if s["gid"] == gid)
-            self._data[CONF_STOP_GID] = gid
-            self._data[CONF_STOP_NAME] = name
-            self._points = await self._client.stop_points(gid)
-            return await self.async_step_platforms()
+            if gid == SEARCH_AGAIN:
+                return await self.async_step_stop()
+            return await self._select_stop(gid)
         return self.async_show_form(
             step_id="pick_stop",
             data_schema=vol.Schema(
@@ -106,11 +107,18 @@ class VasttrafikBoardConfigFlow(ConfigFlow, domain=DOMAIN):
                     vol.Required(CONF_STOP_GID): selector.SelectSelector(
                         selector.SelectSelectorConfig(
                             options=[{"value": s["gid"], "label": s["name"]} for s in self._stops]
+                            + [{"value": SEARCH_AGAIN, "label": "↩ Search again (Sök igen)"}]
                         )
                     )
                 }
             ),
         )
+
+    async def _select_stop(self, gid: str) -> ConfigFlowResult:
+        self._data[CONF_STOP_GID] = gid
+        self._data[CONF_STOP_NAME] = next(s["name"] for s in self._stops if s["gid"] == gid)
+        self._points = await self._client.stop_points(gid)
+        return await self.async_step_platforms()
 
     async def async_step_platforms(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
