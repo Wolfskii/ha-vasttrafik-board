@@ -119,7 +119,7 @@ class VasttrafikBoardCard extends HTMLElement {
         .head .clock { font-variant-numeric: tabular-nums; }
         /* One shared grid for header and rows, so every column lines up exactly. */
         .table { display: grid; align-items: center; column-gap: 1.1em;
-          grid-template-columns: auto minmax(0, 1fr) repeat(var(--cols), minmax(var(--colmin, 5.6em), 8em)) 2.6em; }
+          grid-template-columns: auto minmax(7em, 1fr) repeat(var(--cols), minmax(var(--colmin, 5.6em), 6.8em)) 2.6em; }
         .row { display: contents; }
         .sep { grid-column: 1 / -1; border-top: 1px solid var(--divider-color); margin-top: .1em; }
         .row > * { margin: 1em 0; }
@@ -129,7 +129,8 @@ class VasttrafikBoardCard extends HTMLElement {
         .hd.col { padding-left: 1.6em; }
         .hd.plat-h { text-align: center; }
         .badge { background: #ffff50; color: #0061eb; font-weight: 800; font-size: 1.7em; line-height: 1; min-width: 1.6em; text-align: center; padding: .4em .35em; border-radius: .22em; box-sizing: border-box; }
-        .name { font-size: 1.45em; font-weight: 700; line-height: 1.15; }
+        .dest { min-width: 0; }
+        .name { overflow-wrap: anywhere; hyphens: auto; font-size: 1.45em; font-weight: 700; line-height: 1.15; }
         .mode { display: inline-flex; align-items: center; gap: .3em; margin-top: .35em; padding: .1em .6em .1em .3em; border-radius: .4em; font-size: .78em; font-weight: 600; color: var(--secondary-text-color); background: var(--secondary-background-color); }
         .mode ha-icon { --mdc-icon-size: 1.2em; }
         .cell { position: relative; padding-left: 1.6em; text-align: left; }
