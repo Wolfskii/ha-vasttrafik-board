@@ -4,6 +4,7 @@
  *   entities: [sensor.<platform A>, sensor.<platform B>]   (required)
  *   title:    optional heading (default: the stop name)
  *   legend:   false to hide the colour legend (default true)
+ *   fullscreen: true to fill the whole view edge to edge (use in a panel view)
  */
 const COLORS = { red: '#e5484d', orange: '#f5a524', yellow: '#e8c547', green: '#3fb950', grey: '#8b949e' };
 
@@ -35,6 +36,7 @@ class VasttrafikBoardCard extends HTMLElement {
   }
   set hass(hass) { this._hass = hass; this._render(); }
   getCardSize() { return 4; }
+  getLayoutOptions() { return { grid_columns: 'full', grid_min_columns: 4 }; }
   static getStubConfig(hass) {
     const ids = Object.keys((hass && hass.states) || {}).filter((id) => {
       const a = hass.states[id].attributes || {};
@@ -97,45 +99,57 @@ class VasttrafikBoardCard extends HTMLElement {
     const legend = this._config.legend === false ? '' :
       `<div class="legend">${['green', 'yellow', 'orange', 'red'].map((k) => `<span><i class="dot" style="background:${COLORS[k]}"></i>${T[k]}</span>`).join('')}</div>`;
 
+    const full = this._config.fullscreen === true;
     this.shadowRoot.innerHTML = `
       <style>
-        ha-card { padding: 16px 20px 14px; --cols: ${n}; }
-        .head { display: flex; justify-content: space-between; align-items: baseline; }
-        .head .t, .head .clock { font-size: 1.6rem; font-weight: 700; color: var(--primary-text-color); }
+        :host { display: block; height: 100%; }
+        ha-card { height: 100%; box-sizing: border-box; overflow: hidden; }
+        ha-card.full { border: none; border-radius: 0; box-shadow: none; background: var(--primary-background-color); }
+        .wrap { container-type: inline-size; height: 100%; }
+        /* Everything is sized in em from one base that grows with the available width. */
+        .board { --cols: ${n}; box-sizing: border-box; height: 100%; display: flex; flex-direction: column;
+          font-size: clamp(14px, calc(9px + 1.1cqw), 34px); padding: 1.5em 1.8em 1.3em; color: var(--primary-text-color); }
+        .full .board { padding: 2em 3em 1.6em; }
+        .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .5em; }
+        .head .t, .head .clock { font-size: 1.8em; font-weight: 700; }
         .head .clock { font-variant-numeric: tabular-nums; }
-        .grid-head, .row { display: grid; grid-template-columns: auto 1fr repeat(var(--cols), 76px) 44px; column-gap: 8px; align-items: center; }
-        .grid-head { margin-top: 10px; font-size: .9rem; font-weight: 600; color: var(--secondary-text-color); text-align: right; }
+        .grid-head, .row { display: grid; align-items: center; column-gap: 1.1em;
+          grid-template-columns: auto minmax(0, 1fr) repeat(var(--cols), minmax(5em, 7.5em)) 2.6em; }
+        .grid-head { margin-top: .4em; padding-bottom: .6em; font-size: .85em; font-weight: 600; color: var(--secondary-text-color); text-align: right; }
         .grid-head .sp { grid-column: 1 / 3; }
         .grid-head .plat-h { text-align: center; }
-        .row { padding: 12px 0; border-top: 1px solid var(--divider-color); }
-        .row:first-of-type { margin-top: 6px; }
-        .badge { background: #ffff50; color: #0061eb; font-weight: 800; font-size: 1.5rem; line-height: 1; min-width: 46px; text-align: center; padding: 10px 8px; border-radius: 6px; }
-        .name { font-size: 1.3rem; font-weight: 700; line-height: 1.15; color: var(--primary-text-color); }
-        .mode { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 1px 8px 1px 4px; border-radius: 6px; font-size: .8rem; font-weight: 600; color: var(--secondary-text-color); background: var(--secondary-background-color); }
-        .mode ha-icon { --mdc-icon-size: 16px; }
+        .rows { flex: 1; display: flex; flex-direction: column; }
+        .row { padding: 1em 0; border-top: 1px solid var(--divider-color); }
+        .full .row { flex: 1; }
+        .badge { background: #ffff50; color: #0061eb; font-weight: 800; font-size: 1.7em; line-height: 1; min-width: 1.6em; text-align: center; padding: .4em .35em; border-radius: .22em; box-sizing: border-box; }
+        .name { font-size: 1.45em; font-weight: 700; line-height: 1.15; }
+        .mode { display: inline-flex; align-items: center; gap: .3em; margin-top: .35em; padding: .1em .6em .1em .3em; border-radius: .4em; font-size: .78em; font-weight: 600; color: var(--secondary-text-color); background: var(--secondary-background-color); }
+        .mode ha-icon { --mdc-icon-size: 1.2em; }
         .cell { text-align: right; }
-        .num { display: inline-flex; align-items: baseline; gap: 6px; font-size: 1.9rem; font-weight: 700; line-height: 1.1; color: var(--primary-text-color); font-variant-numeric: tabular-nums; }
-        .cell.cancelled .num { font-size: 1rem; color: var(--secondary-text-color); text-decoration: line-through; }
-        .unit { font-size: .8rem; font-weight: 500; color: var(--secondary-text-color); margin-left: -2px; }
-        .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; align-self: center; flex: none; }
-        .sub { margin-top: 2px; font-size: .8rem; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
-        .late { color: ${COLORS.orange}; font-weight: 700; margin-left: 5px; }
-        .plat { width: 34px; height: 34px; margin-left: auto; border-radius: 50%; background: var(--primary-text-color); color: var(--card-background-color); font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; }
-        .notice { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0 0; font-size: .85rem; color: ${COLORS.orange}; }
-        .notice ha-icon { --mdc-icon-size: 18px; flex: none; }
-        .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; font-size: .75rem; color: var(--secondary-text-color); }
-        .legend span { display: inline-flex; align-items: center; gap: 6px; }
-        .none { padding: 18px 0; color: var(--secondary-text-color); }
+        .num { display: inline-flex; align-items: baseline; gap: .35em; font-size: 2.1em; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .cell.cancelled .num { font-size: 1.1em; color: var(--secondary-text-color); text-decoration: line-through; }
+        .unit { font-size: .38em; font-weight: 500; color: var(--secondary-text-color); margin-left: -.2em; }
+        .dot { display: inline-block; width: .3em; height: .3em; border-radius: 50%; align-self: center; flex: none; }
+        .sub { margin-top: .15em; font-size: .8em; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+        .late { color: ${COLORS.orange}; font-weight: 700; margin-left: .4em; }
+        .plat { width: 2.3em; height: 2.3em; margin-left: auto; border-radius: 50%; background: var(--primary-text-color); color: var(--card-background-color); font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 1.1em; }
+        .notices { margin-top: .6em; }
+        .notice { display: flex; gap: .5em; align-items: flex-start; padding: .35em 0; font-size: .85em; color: ${COLORS.orange}; }
+        .notice ha-icon { --mdc-icon-size: 1.3em; flex: none; }
+        .legend { display: flex; gap: 1.4em; flex-wrap: wrap; margin-top: 1em; font-size: .75em; color: var(--secondary-text-color); }
+        .legend span { display: inline-flex; align-items: center; gap: .5em; }
+        .legend .dot { width: .75em; height: .75em; }
+        .none { padding: 1.2em 0; color: var(--secondary-text-color); }
       </style>
-      <ha-card>
+      <ha-card class="${full ? 'full' : ''}"><div class="wrap"><div class="board">
         <div class="head"><div class="t">${esc(title)}</div><div class="clock" id="clock">${this._now()}</div></div>
         <div class="grid-head"><span class="sp"></span>
           ${Array.from({ length: n }, (_, i) => `<span>${esc(T.names[i] || '')}</span>`).join('')}
           <span class="plat-h">${T.platform}</span></div>
-        ${rows}
-        ${notices.slice(0, 3).map((t) => `<div class="notice"><ha-icon icon="mdi:alert-outline"></ha-icon><span>${esc(t)}</span></div>`).join('')}
+        <div class="rows">${rows}</div>
+        <div class="notices">${notices.slice(0, 3).map((t) => `<div class="notice"><ha-icon icon="mdi:alert-outline"></ha-icon><span>${esc(t)}</span></div>`).join('')}</div>
         ${legend}
-      </ha-card>`;
+      </div></div></ha-card>`;
   }
 }
 customElements.define('vasttrafik-board-card', VasttrafikBoardCard);

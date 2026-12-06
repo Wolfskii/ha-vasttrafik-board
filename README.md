@@ -17,7 +17,10 @@ entities:
   - sensor.overasvallen_goteborg_platform_b_to_redbergsplatsen
 ```
 
-The card follows your Home Assistant language (English or Swedish). Optional `title:` overrides the heading.
+The card follows your Home Assistant language (English or Swedish) and scales with the space it gets. Options:
+- `title:` overrides the heading.
+- `legend: false` hides the colour legend.
+- `fullscreen: true` fills the whole view edge to edge with no border. Use it on a dashboard view of type *Panel* (one card, whole screen).
 
 ## Getting your Västtrafik API credentials
 1. Create an account or log in at the [Västtrafik developer portal](https://developer.vasttrafik.se/) (*Logga in* / *Skapa konto*).
