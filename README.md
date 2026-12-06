@@ -2,6 +2,8 @@
 
 Västtrafik departure board for Home Assistant: upcoming departures per platform with minutes left, delays, and colours showing whether you can make it from home.
 
+![Västtrafik Board in a full-screen panel](docs/board-preview.png)
+
 It looks like the stop boards Västtrafik uses, with one row per platform (A, B …), a configurable number of upcoming departures per row (default 3), delay and cancellation info, and a colour for each departure based on how long it takes you to walk to the stop.
 
 ## Install (HACS)
@@ -27,6 +29,25 @@ The card follows your Home Assistant language (English or Swedish) and scales wi
 2. Open [Applications](https://developer.vasttrafik.se/applications) (*Applikationer*) and create an application (*Skapa applikation*) if you have none.
 3. Subscribe the application to **Planera Resa v4** (*Prenumerera på nytt API*). Also subscribe to **Traffic Situations v1** (*Störning v1* in Swedish) if you want disruption warnings.
 4. Copy the **Key** (*Nyckel* / *Klientidentifierare*, client id) and the **Secret** (*Hemlighet* / *Klienthemlighet*, client secret) into the setup form.
+
+## Full-screen panel
+For a wall tablet or a spare screen, give the board its own dashboard view of type **Panel** (one card, whole screen) and set `fullscreen: true`. The background fills the view edge to edge, the text scales with the width, and the rows stay at the top:
+
+```yaml
+views:
+  - title: Local transport
+    path: local-transport
+    icon: mdi:bus
+    type: panel
+    cards:
+      - type: custom:vasttrafik-board-card
+        fullscreen: true
+        entities:
+          - sensor.overasvallen_goteborg_platform_a_to_fredriksdal
+          - sensor.overasvallen_goteborg_platform_b_to_redbergsplatsen
+```
+
+In a normal dashboard column or card, leave `fullscreen` out and the board keeps a rounded card look that fills the width it has.
 
 ## Options (Configure)
 - **Departures to show** per platform, default 3.
