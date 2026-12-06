@@ -18,6 +18,14 @@ class VasttrafikBoardCard extends HTMLElement {
   }
   set hass(hass) { this._hass = hass; this._render(); }
   getCardSize() { return 5; }
+  static getStubConfig(hass) {
+    // Pre-fill the card picker with this integration's sensors.
+    const ids = Object.keys((hass && hass.states) || {}).filter(id => {
+      const a = hass.states[id].attributes || {};
+      return id.startsWith('sensor.') && a.platform !== undefined && Array.isArray(a.departures);
+    });
+    return { type: 'custom:vasttrafik-board-card', entities: ids };
+  }
   connectedCallback() { this._t = setInterval(() => this._tick(), 15000); }
   disconnectedCallback() { clearInterval(this._t); }
   _tick() { const c = this.shadowRoot && this.shadowRoot.getElementById('clock'); if (c) c.textContent = this._now(); }
@@ -87,4 +95,4 @@ class VasttrafikBoardCard extends HTMLElement {
 }
 customElements.define('vasttrafik-board-card', VasttrafikBoardCard);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: 'vasttrafik-board-card', name: 'Västtrafik departure board', description: 'Next departures per platform' });
+window.customCards.push({ type: 'vasttrafik-board-card', name: 'Västtrafik departure board', description: 'Next departures per platform, coloured by walking time', preview: false });

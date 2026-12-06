@@ -8,7 +8,7 @@ It looks like the stop boards Västtrafik uses, with one row per platform (A, B 
 1. HACS → ⋮ → *Custom repositories* → add `https://github.com/Wolfskii/ha-vasttrafik-board` with type **Integration**.
 2. Download *Västtrafik Board* and restart Home Assistant.
 3. Settings → Devices & services → Add integration → *Västtrafik Board*. The setup guides you step by step, with links, in English or Swedish.
-4. The card loads automatically. Add it to a dashboard:
+4. The card is included and loads automatically (no separate install). Add it from the dashboard card picker ("Västtrafik departure board", pre-filled with your sensors), or in YAML:
 
 ```yaml
 type: custom:vasttrafik-board-card
