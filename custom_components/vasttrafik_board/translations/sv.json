@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Västtrafik – inloggning",
+        "description": "Nyckel och hemlighet från din Västtrafik-utvecklarapp (Planera Resa v4).",
+        "data": {
+          "key": "Nyckel (client id)",
+          "secret": "Hemlighet (client secret)"
+        }
+      },
+      "stop": {
+        "title": "Välj hållplats",
+        "data": {
+          "search": "Sök hållplats"
+        }
+      },
+      "pick_stop": {
+        "title": "Välj hållplats",
+        "data": {
+          "stop_gid": "Hållplats"
+        }
+      },
+      "platforms": {
+        "title": "Lägen och gångtid",
+        "description": "Välj vilka lägen (A/B …) som ska visas och hur lång tid det tar att gå dit.",
+        "data": {
+          "stop_points": "Lägen",
+          "walk_fast": "Gångtid – snabbt (min)",
+          "walk_normal": "Gångtid – normalt (min)",
+          "lines": "Bara linjer (valfritt, t.ex. 60,16)",
+          "departures_shown": "Antal avgångar att visa"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Fel nyckel/hemlighet",
+      "cannot_connect": "Kunde inte nå Västtrafik",
+      "no_stops": "Hittade ingen hållplats"
+    },
+    "abort": {
+      "already_configured": "Hållplatsen är redan tillagd"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Gångtid och linjer",
+        "data": {
+          "walk_fast": "Gångtid – snabbt (min)",
+          "walk_normal": "Gångtid – normalt (min)",
+          "lines": "Bara linjer (valfritt)",
+          "departures_shown": "Antal avgångar att visa"
+        }
+      }
+    }
+  }
+}

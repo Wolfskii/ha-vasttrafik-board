@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Västtrafik – sign in",
+        "description": "Key and secret from your Västtrafik developer app (Planera Resa v4).",
+        "data": {
+          "key": "Key (client id)",
+          "secret": "Secret (client secret)"
+        }
+      },
+      "stop": {
+        "title": "Choose stop",
+        "data": {
+          "search": "Search stop"
+        }
+      },
+      "pick_stop": {
+        "title": "Choose stop",
+        "data": {
+          "stop_gid": "Stop"
+        }
+      },
+      "platforms": {
+        "title": "Platforms and walking time",
+        "description": "Choose which platforms (A/B …) to show and how long it takes to walk there.",
+        "data": {
+          "stop_points": "Platforms",
+          "walk_fast": "Walking time – fast (min)",
+          "walk_normal": "Walking time – normal (min)",
+          "lines": "Only lines (optional, e.g. 60,16)",
+          "departures_shown": "Departures to show"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong key/secret",
+      "cannot_connect": "Could not reach Västtrafik",
+      "no_stops": "No stop found"
+    },
+    "abort": {
+      "already_configured": "Stop already added"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Walking time and lines",
+        "data": {
+          "walk_fast": "Walking time – fast (min)",
+          "walk_normal": "Walking time – normal (min)",
+          "lines": "Only lines (optional)",
+          "departures_shown": "Departures to show"
+        }
+      }
+    }
+  }
+}
