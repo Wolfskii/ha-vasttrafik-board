@@ -2,55 +2,61 @@
   "config": {
     "step": {
       "user": {
-        "title": "Västtrafik – inloggning",
-        "description": "Nyckel och hemlighet från din Västtrafik-utvecklarapp (Planera Resa v4).",
+        "title": "Västtrafik – inloggning (sign in)",
+        "description": "Du behöver ett gratis utvecklarkonto hos Västtrafik och en applikation som prenumererar på API:et.\n\n**Steg för steg**\n1. Öppna [Västtrafiks utvecklarportal](https://developer.vasttrafik.se/) och logga in eller skapa konto (*Logga in* / *Skapa konto*).\n2. Gå till [Applikationer](https://developer.vasttrafik.se/applications) och välj *Skapa applikation* om du inte har någon. Valfritt namn.\n3. Öppna din applikation och prenumerera på API:et **Planera Resa v4** (*Prenumerera på nytt API*). Prenumerera gärna även på **TrafficSituations v1** för trafikstörningar.\n4. Kopiera **Nyckel** (*Klientidentifierare*, client id) och **Hemlighet** (*Klienthemlighet*, client secret) från applikationssidan och klistra in nedan.\n\nBehöver du hjälp? Se [Västtrafiks utvecklarsida](https://developer.vasttrafik.se/).",
         "data": {
-          "key": "Nyckel (client id)",
-          "secret": "Hemlighet (client secret)"
+          "key": "Nyckel / Klientidentifierare (Key / Client ID)",
+          "secret": "Hemlighet / Klienthemlighet (Secret / Client secret)"
+        },
+        "data_description": {
+          "key": "Visas på din applikation på developer.vasttrafik.se/applications.",
+          "secret": "Visas på samma sida. Håll den hemlig."
         }
       },
       "stop": {
-        "title": "Välj hållplats",
+        "title": "Steg 2 av 3 – hitta din hållplats (stop)",
+        "description": "Skriv namnet på hållplatsen du vill följa, t.ex. *Överåsvallen* eller *Brunnsparken*. Du väljer exakt hållplats i nästa steg.",
         "data": {
-          "search": "Sök hållplats"
+          "search": "Hållplatsnamn (Stop name)"
         }
       },
       "pick_stop": {
-        "title": "Välj hållplats",
+        "title": "Steg 2 av 3 – välj hållplats (choose the stop)",
+        "description": "Välj rätt hållplats. Staden visas efter namnet.",
         "data": {
-          "stop_gid": "Hållplats"
+          "stop_gid": "Hållplats (Stop)"
         }
       },
       "platforms": {
-        "title": "Lägen och gångtid",
-        "description": "Välj vilka lägen (A/B …) som ska visas och hur lång tid det tar att gå dit.",
+        "title": "Steg 3 av 3 – lägen och gångtid (platforms and walking time)",
+        "description": "**Lägen (platforms):** varje bokstav är ett hållplatsläge, oftast ett per riktning. Kryssa i de du använder.\n\n**Gångtid:** minuter från ditt hem till hållplatsen. *Snabbt* är rask gång eller jogg, *normalt* är din vanliga takt. Avgångarna färgas röd / orange / gul / grön utifrån dessa. Kan ändras senare under *Konfigurera*.",
         "data": {
-          "stop_points": "Lägen",
-          "walk_fast": "Gångtid – snabbt (min)",
-          "walk_normal": "Gångtid – normalt (min)",
-          "lines": "Bara linjer (valfritt, t.ex. 60,16)",
-          "departures_shown": "Antal avgångar att visa"
+          "stop_points": "Lägen (Platforms)",
+          "walk_fast": "Gångtid, snabbt (min) (Walking time, fast)",
+          "walk_normal": "Gångtid, normalt tempo (min) (Walking time, normal)",
+          "departures_shown": "Antal avgångar per läge (Departures to show)",
+          "lines": "Bara dessa linjer, valfritt, t.ex. 60,16 (Only lines)"
         }
       }
     },
     "error": {
-      "invalid_auth": "Fel nyckel/hemlighet",
-      "cannot_connect": "Kunde inte nå Västtrafik",
-      "no_stops": "Hittade ingen hållplats"
+      "invalid_auth": "Fel nyckel eller hemlighet (Wrong key or secret). Kontrollera på developer.vasttrafik.se/applications och att applikationen prenumererar på Planera Resa v4.",
+      "cannot_connect": "Kunde inte nå Västtrafik (Could not reach Västtrafik). Försök igen om en stund.",
+      "no_stops": "Hittade ingen hållplats (No stop found). Prova en annan stavning."
     },
     "abort": {
-      "already_configured": "Hållplatsen är redan tillagd"
+      "already_configured": "Hållplatsen är redan tillagd (Stop already added)"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Gångtid och linjer",
+        "title": "Gångtid och linjer (walking time and lines)",
         "data": {
-          "walk_fast": "Gångtid – snabbt (min)",
-          "walk_normal": "Gångtid – normalt (min)",
-          "lines": "Bara linjer (valfritt)",
-          "departures_shown": "Antal avgångar att visa"
+          "walk_fast": "Gångtid, snabbt (min) (Walking time, fast)",
+          "walk_normal": "Gångtid, normalt tempo (min) (Walking time, normal)",
+          "departures_shown": "Antal avgångar per läge (Departures to show)",
+          "lines": "Bara dessa linjer, valfritt (Only lines)"
         }
       }
     }

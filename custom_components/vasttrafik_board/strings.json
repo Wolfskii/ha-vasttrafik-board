@@ -2,55 +2,61 @@
   "config": {
     "step": {
       "user": {
-        "title": "Västtrafik – sign in",
-        "description": "Key and secret from your Västtrafik developer app (Planera Resa v4).",
+        "title": "Västtrafik – sign in (inloggning)",
+        "description": "You need a free Västtrafik developer account and an application that is subscribed to the API.\n\n**Step by step**\n1. Open the [Västtrafik developer portal](https://developer.vasttrafik.se/) and log in or create an account (*Logga in* / *Skapa konto*).\n2. Go to [Applications](https://developer.vasttrafik.se/applications) (*Applikationer*) and choose *Create application* (*Skapa applikation*) if you don't have one. Any name works.\n3. Open your application and subscribe it to the API **Planera Resa v4** (*Prenumerera på nytt API*). Optionally also subscribe to **Traffic Situations / TrafficSituations v1** to get disruption warnings.\n4. Copy the **Key** (*Nyckel* / *Klientidentifierare*, client id) and the **Secret** (*Hemlighet* / *Klienthemlighet*, client secret) from the application page and paste them below.\n\nNeed help? See the [Västtrafik developer forum and docs](https://developer.vasttrafik.se/).",
         "data": {
-          "key": "Key (client id)",
-          "secret": "Secret (client secret)"
+          "key": "Key / Client ID (Nyckel / Klientidentifierare)",
+          "secret": "Secret / Client secret (Hemlighet / Klienthemlighet)"
+        },
+        "data_description": {
+          "key": "Shown on your application at developer.vasttrafik.se/applications.",
+          "secret": "Shown once or on request on the same page. Keep it private."
         }
       },
       "stop": {
-        "title": "Choose stop",
+        "title": "Step 2 of 3 – find your stop (hållplats)",
+        "description": "Type the name of the stop you want to follow, for example *Överåsvallen* or *Brunnsparken*. You can pick the exact stop in the next step.",
         "data": {
-          "search": "Search stop"
+          "search": "Stop name (Hållplatsnamn)"
         }
       },
       "pick_stop": {
-        "title": "Choose stop",
+        "title": "Step 2 of 3 – choose the stop (välj hållplats)",
+        "description": "Pick the matching stop. The city is shown after the name.",
         "data": {
-          "stop_gid": "Stop"
+          "stop_gid": "Stop (Hållplats)"
         }
       },
       "platforms": {
-        "title": "Platforms and walking time",
-        "description": "Choose which platforms (A/B …) to show and how long it takes to walk there.",
+        "title": "Step 3 of 3 – platforms and walking time (lägen och gångtid)",
+        "description": "**Platforms (lägen):** each letter is a stop position, usually one per direction. Tick the ones you use.\n\n**Walking time:** minutes from your home to the stop. *Fast* means walking briskly or jogging, *normal* is your usual pace. Departures are coloured red / orange / yellow / green from these. You can change them later under *Configure*.",
         "data": {
-          "stop_points": "Platforms",
-          "walk_fast": "Walking time – fast (min)",
-          "walk_normal": "Walking time – normal (min)",
-          "lines": "Only lines (optional, e.g. 60,16)",
-          "departures_shown": "Departures to show"
+          "stop_points": "Platforms (Lägen)",
+          "walk_fast": "Walking time, fast (min) (Gångtid, snabbt)",
+          "walk_normal": "Walking time, normal pace (min) (Gångtid, normalt)",
+          "departures_shown": "Departures to show per platform (Antal avgångar)",
+          "lines": "Only these lines, optional, e.g. 60,16 (Bara linjer)"
         }
       }
     },
     "error": {
-      "invalid_auth": "Wrong key/secret",
-      "cannot_connect": "Could not reach Västtrafik",
-      "no_stops": "No stop found"
+      "invalid_auth": "Wrong key or secret (Fel nyckel eller hemlighet). Check them on developer.vasttrafik.se/applications and make sure the application is subscribed to Planera Resa v4.",
+      "cannot_connect": "Could not reach Västtrafik (Kunde inte nå Västtrafik). Try again in a moment.",
+      "no_stops": "No stop found (Hittade ingen hållplats). Try another spelling."
     },
     "abort": {
-      "already_configured": "Stop already added"
+      "already_configured": "This stop is already added (Hållplatsen är redan tillagd)"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Walking time and lines",
+        "title": "Walking time and lines (gångtid och linjer)",
         "data": {
-          "walk_fast": "Walking time – fast (min)",
-          "walk_normal": "Walking time – normal (min)",
-          "lines": "Only lines (optional)",
-          "departures_shown": "Departures to show"
+          "walk_fast": "Walking time, fast (min) (Gångtid, snabbt)",
+          "walk_normal": "Walking time, normal pace (min) (Gångtid, normalt)",
+          "departures_shown": "Departures to show per platform (Antal avgångar)",
+          "lines": "Only these lines, optional (Bara linjer)"
         }
       }
     }
