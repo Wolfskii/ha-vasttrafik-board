@@ -118,9 +118,9 @@ class VasttrafikBoardCard extends HTMLElement {
         .grid-head { margin-top: .4em; padding-bottom: .6em; font-size: .85em; font-weight: 600; color: var(--secondary-text-color); text-align: right; }
         .grid-head .sp { grid-column: 1 / 3; }
         .grid-head .plat-h { text-align: center; }
-        .rows { flex: 1; display: flex; flex-direction: column; }
+        .rows { display: flex; flex-direction: column; }
         .row { padding: 1em 0; border-top: 1px solid var(--divider-color); }
-        .full .row { flex: 1; }
+        .full .row { padding: 1.3em 0; }
         .badge { background: #ffff50; color: #0061eb; font-weight: 800; font-size: 1.7em; line-height: 1; min-width: 1.6em; text-align: center; padding: .4em .35em; border-radius: .22em; box-sizing: border-box; }
         .name { font-size: 1.45em; font-weight: 700; line-height: 1.15; }
         .mode { display: inline-flex; align-items: center; gap: .3em; margin-top: .35em; padding: .1em .6em .1em .3em; border-radius: .4em; font-size: .78em; font-weight: 600; color: var(--secondary-text-color); background: var(--secondary-background-color); }

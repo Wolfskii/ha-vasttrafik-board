@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.7
+- Fullscreen: only the background fills the view; rows stay at the top with normal spacing instead of being spread over the height.
+
 ## 0.1.6
 - Icon colours: white bus on a #0079b4 background.
 
