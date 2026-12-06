@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.10
+- Fix: column headers (Next / Then / After) now line up exactly with the numbers below them. Header and rows share one grid.
+
 ## 0.1.9
 - You can now add or remove platforms (A/B …) afterwards under Configure, not only during setup.
 

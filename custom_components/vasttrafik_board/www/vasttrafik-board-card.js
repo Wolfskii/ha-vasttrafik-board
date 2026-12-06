@@ -86,6 +86,7 @@ class VasttrafikBoardCard extends HTMLElement {
         <div class="sub">${esc(d.time)}${late}</div></div>`;
     };
     const rows = board.map((g) => `
+      <div class="sep"></div>
       <div class="row">
         <div class="badge">${esc(g.line || '–')}</div>
         <div class="dest">
@@ -113,15 +114,17 @@ class VasttrafikBoardCard extends HTMLElement {
         .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .5em; }
         .head .t, .head .clock { font-size: 1.8em; font-weight: 700; }
         .head .clock { font-variant-numeric: tabular-nums; }
-        .grid-head, .row { display: grid; align-items: center; column-gap: 1.1em;
+        /* One shared grid for header and rows, so every column lines up exactly. */
+        .table { display: grid; align-items: center; column-gap: 1.1em;
           grid-template-columns: auto minmax(0, 1fr) repeat(var(--cols), minmax(var(--colmin, 5.6em), 8em)) 2.6em; }
-        .grid-head { margin-top: .4em; padding-bottom: .6em; font-size: .85em; font-weight: 600; color: var(--secondary-text-color); text-align: left; }
-        .grid-head .sp { grid-column: 1 / 3; }
-        .grid-head .col { padding-left: 1.2em; }
-        .grid-head .plat-h { text-align: center; }
-        .rows { display: flex; flex-direction: column; }
-        .row { padding: 1em 0; border-top: 1px solid var(--divider-color); }
-        .full .row { padding: 1.3em 0; }
+        .row { display: contents; }
+        .sep { grid-column: 1 / -1; border-top: 1px solid var(--divider-color); margin-top: .1em; }
+        .row > * { margin: 1em 0; }
+        .full .row > * { margin: 1.3em 0; }
+        .hd { margin-top: .4em; padding-bottom: .5em; font-size: .85em; font-weight: 600; color: var(--secondary-text-color); text-align: left; }
+        .hd.sp { grid-column: 1 / 3; }
+        .hd.col { padding-left: 1.2em; }
+        .hd.plat-h { text-align: center; }
         .badge { background: #ffff50; color: #0061eb; font-weight: 800; font-size: 1.7em; line-height: 1; min-width: 1.6em; text-align: center; padding: .4em .35em; border-radius: .22em; box-sizing: border-box; }
         .name { font-size: 1.45em; font-weight: 700; line-height: 1.15; }
         .mode { display: inline-flex; align-items: center; gap: .3em; margin-top: .35em; padding: .1em .6em .1em .3em; border-radius: .4em; font-size: .78em; font-weight: 600; color: var(--secondary-text-color); background: var(--secondary-background-color); }
@@ -141,36 +144,35 @@ class VasttrafikBoardCard extends HTMLElement {
         .legend { display: flex; gap: 1.4em; flex-wrap: wrap; margin-top: 1em; font-size: .75em; color: var(--secondary-text-color); }
         .legend span { display: inline-flex; align-items: center; gap: .5em; }
         .legend .dot { width: .75em; height: .75em; }
-        .none { padding: 1.2em 0; color: var(--secondary-text-color); }
+        .none { grid-column: 1 / -1; padding: 1.2em 0; color: var(--secondary-text-color); }
         /* Responsive ladder, driven by the card's own width (not the screen). */
-        @container (max-width: 720px) { .num { gap: .15em; } .unit { margin-left: 0; } .grid-head, .row { column-gap: .8em; } }
+        @container (max-width: 720px) { .num { gap: .15em; } .unit { margin-left: 0; } .table { column-gap: .8em; } }
         @container (max-width: 580px) {
           .board { font-size: clamp(12px, calc(8px + 1.4cqw), 20px); padding: 1.2em 1.2em 1em; }
           .full .board { padding: 1.4em 1.4em 1.2em; }
-          .row { padding: .8em 0; } .full .row { padding: .9em 0; }
-          .grid-head, .row { --colmin: 4.8em; column-gap: .6em; }
-          .cell, .grid-head .col { padding-left: 1em; }
+          .row > * { margin: .8em 0; } .full .row > * { margin: .9em 0; }
+          .table { --colmin: 4.8em; column-gap: .6em; }
+          .cell, .hd.col { padding-left: 1em; }
         }
         @container (max-width: 460px) {
           .unit { display: none; }               /* hide "min" first, the numbers stay readable */
           .mode { display: none; }
-          .grid-head, .row { --colmin: 3.4em; }
+          .table { --colmin: 3.4em; }
           .badge { font-size: 1.4em; } .name { font-size: 1.25em; }
           .num { font-size: 1.9em; }
         }
         @container (max-width: 340px) {
           .legend { display: none; }
           .plat { width: 1.9em; height: 1.9em; font-size: .95em; }
-          .grid-head, .row { grid-template-columns: auto minmax(0, 1fr) repeat(var(--cols), minmax(3em, 1fr)) 2.1em; }
-          .grid-head .sp { grid-column: 1 / 3; }
+          .table { grid-template-columns: auto minmax(0, 1fr) repeat(var(--cols), minmax(3em, 1fr)) 2.1em; }
         }
       </style>
       <ha-card class="${full ? 'full' : ''}"><div class="wrap"><div class="board">
         <div class="head"><div class="t">${esc(title)}</div><div class="clock" id="clock">${this._now()}</div></div>
-        <div class="grid-head"><span class="sp"></span>
-          ${Array.from({ length: n }, (_, i) => `<span class="col">${esc(T.names[i] || '')}</span>`).join('')}
-          <span class="plat-h">${T.platform}</span></div>
-        <div class="rows">${rows}</div>
+        <div class="table"><span class="hd sp"></span>
+          ${Array.from({ length: n }, (_, i) => `<span class="hd col">${esc(T.names[i] || '')}</span>`).join('')}
+          <span class="hd plat-h">${T.platform}</span>
+          ${rows}</div>
         <div class="notices">${notices.slice(0, 3).map((t) => `<div class="notice"><ha-icon icon="mdi:alert-outline"></ha-icon><span>${esc(t)}</span></div>`).join('')}</div>
         ${legend}
       </div></div></ha-card>`;
