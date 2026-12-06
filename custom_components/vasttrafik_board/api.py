@@ -104,10 +104,11 @@ class VasttrafikClient:
         )
         return data.get("results", [])
 
-    async def traffic_situations(self, stop_gid: str) -> list[dict[str, Any]]:
-        """Best effort: needs the Traffic Situations v1 API (Störning v1) on the developer app."""
+    async def traffic_situations(self, kind: str, gid: str) -> list[dict[str, Any]]:
+        """Traffic Situations v1. kind: "stoparea" or "line". Best effort (needs the
+        Traffic Situations v1 / Störning v1 API on the developer app)."""
         try:
-            data = await self._get(f"{TS_URL}/traffic-situations/stoparea/{stop_gid}")
+            data = await self._get(f"{TS_URL}/traffic-situations/{kind}/{gid}")
         except VasttrafikApiError as err:
             _LOGGER.debug("Traffic situations unavailable: %s", err)
             return []

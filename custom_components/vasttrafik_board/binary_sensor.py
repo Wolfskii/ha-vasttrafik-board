@@ -34,7 +34,7 @@ class VasttrafikDisruptionSensor(CoordinatorEntity[VasttrafikCoordinator], Binar
     @property
     def is_on(self) -> bool:
         data = self.coordinator.data or {}
-        return bool(data.get("issues") or data.get("situations"))
+        return bool(data.get("issues") or any(s.get("active") for s in data.get("situations", [])))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

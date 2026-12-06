@@ -46,7 +46,7 @@ The card follows your Home Assistant language (English or Swedish). Optional `ti
 The card also lists these notices under the departures.
 
 ## Traffic disruptions
-Needs your Västtrafik application to be subscribed to the *Traffic Situations v1* API (*Störning v1* in Swedish). Without it no warnings are shown (and no error is raised).
+Uses the *Traffic Situations v1* API (*Störning v1* in Swedish), which your Västtrafik application must be subscribed to. Notices for the stop and for the lines serving it are shown while they are active or start within 3 days. Without the subscription no notices are shown (and no error is raised).
 
 ## Disclaimer
 Unofficial. Not affiliated with Västtrafik. Data from Västtrafik's open APIs.

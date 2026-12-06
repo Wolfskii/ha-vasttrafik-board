@@ -24,6 +24,7 @@ from .const import (
     CONF_COUNT,
     DEFAULT_COUNT,
     DELAY_ISSUE_MIN,
+    UPCOMING_DAYS,
     DOMAIN,
 )
 
@@ -45,6 +46,33 @@ def colour(minutes: int, cancelled: bool, fast: float, normal: float) -> str:
     if minutes < normal + 2:
         return "yellow"
     return "green"
+
+
+def _situations(raw: list[dict[str, Any]], now: datetime) -> list[dict[str, Any]]:
+    """Active (or soon starting) notices for the stop and its lines, de-duplicated."""
+    out: dict[str, dict[str, Any]] = {}
+    for s in raw:
+        try:
+            start = parse_time(s["startTime"])
+            end = parse_time(s["endTime"])
+        except (KeyError, ValueError):
+            continue
+        if end < now or start > now + timedelta(days=UPCOMING_DAYS):
+            continue
+        severity = s.get("severity", "")
+        # Long-running "slight" notes about other stops on the line are noise.
+        if s.get("_line") and severity == "slight" and (end - start).days > 30:
+            continue
+        out[s.get("situationNumber", str(len(out)))] = {
+            "title": s.get("title", ""),
+            "description": s.get("description", ""),
+            "severity": severity,
+            "start": start.isoformat(),
+            "end": end.isoformat(),
+            "active": start <= now <= end,
+        }
+    order = {"severe": 0, "normal": 1, "slight": 2}
+    return sorted(out.values(), key=lambda x: (not x["active"], order.get(x["severity"], 3), x["start"]))
 
 
 class VasttrafikCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -74,7 +102,19 @@ class VasttrafikCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         }
         try:
             results = await self.client.departures(stop)
-            situations = await self.client.traffic_situations(stop)
+            raw_situations = await self.client.traffic_situations("stoparea", stop)
+            line_gids = {
+                i.get("serviceJourney", {}).get("line", {}).get("gid")
+                for i in results
+                if i.get("stopPoint", {}).get("gid") in wanted
+            } - {None}
+            stop_numbers = {s.get("situationNumber") for s in raw_situations}
+            for lg in sorted(line_gids):
+                raw_situations += [
+                    {**s, "_line": True}
+                    for s in await self.client.traffic_situations("line", lg)
+                    if s.get("situationNumber") not in stop_numbers
+                ]
         except VasttrafikAuthError as err:
             raise UpdateFailed(f"Authentication failed: {err}") from err
         except VasttrafikApiError as err:
@@ -141,9 +181,5 @@ class VasttrafikCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return {
             "points": board,
             "issues": issues,
-            "situations": [
-                {"title": s.get("title", ""), "description": s.get("description", "")}
-                for s in situations
-                if isinstance(s, dict)
-            ],
+            "situations": _situations(raw_situations, now),
         }

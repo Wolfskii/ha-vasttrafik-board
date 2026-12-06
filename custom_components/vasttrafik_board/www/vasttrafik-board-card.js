@@ -65,7 +65,8 @@ class VasttrafikBoardCard extends HTMLElement {
         if (!seen.has(text)) { seen.add(text); notices.push(text); }
       });
       (st.attributes.traffic_situations || []).forEach((s) => {
-        const text = s.description && s.description !== s.title ? `${s.title}: ${s.description}` : s.title;
+        const when = s.active ? '' : ` (${new Date(s.start).toLocaleString(((this._hass && this._hass.language) || 'en'), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })})`;
+        const text = (s.description && s.description !== s.title ? `${s.title} ${s.description}` : s.title) + when;
         if (text && !seen.has(text)) { seen.add(text); notices.push(text); }
       });
     });
@@ -132,7 +133,7 @@ class VasttrafikBoardCard extends HTMLElement {
           ${Array.from({ length: n }, (_, i) => `<span>${esc(T.names[i] || '')}</span>`).join('')}
           <span class="plat-h">${T.platform}</span></div>
         ${rows}
-        ${notices.map((t) => `<div class="notice"><ha-icon icon="mdi:alert-outline"></ha-icon><span>${esc(t)}</span></div>`).join('')}
+        ${notices.slice(0, 3).map((t) => `<div class="notice"><ha-icon icon="mdi:alert-outline"></ha-icon><span>${esc(t)}</span></div>`).join('')}
         ${legend}
       </ha-card>`;
   }
