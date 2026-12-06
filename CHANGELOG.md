@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.9
+- You can now add or remove platforms (A/B …) afterwards under Configure, not only during setup.
+
 ## 0.1.8
 - Departure columns are left-aligned with their headers (Next / Then / After); the colour dot hangs to the left.
 - Responsive steps by card width: tighter spacing, smaller text, then "min" and the bus tag are hidden, then the legend.

@@ -165,10 +165,27 @@ class VasttrafikBoardOptionsFlow(OptionsFlow):
             user_input[CONF_COUNT] = int(user_input[CONF_COUNT])
             return self.async_create_entry(data=user_input)
         o = self.config_entry.options
+        current = list(o.get(CONF_STOP_POINTS) or self.config_entry.data[CONF_STOP_POINTS])
+        client = VasttrafikClient(
+            async_get_clientsession(self.hass),
+            self.config_entry.data[CONF_KEY],
+            self.config_entry.data[CONF_SECRET],
+        )
+        try:
+            points = await client.stop_points(self.config_entry.data[CONF_STOP_GID])
+        except (VasttrafikApiError, VasttrafikAuthError):
+            points = []
+        known = {p["gid"] for p in points}
+        choices = [
+            {"value": p["gid"], "label": f"Platform {p.get('platform') or '?'}"} for p in points
+        ] + [{"value": g, "label": g} for g in current if g not in known]
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
                 {
+                    vol.Required(CONF_STOP_POINTS, default=current): selector.SelectSelector(
+                        selector.SelectSelectorConfig(options=choices, multiple=True)
+                    ),
                     vol.Required(CONF_WALK_FAST, default=o.get(CONF_WALK_FAST, DEFAULT_WALK_FAST)): WALK,
                     vol.Required(CONF_WALK_NORMAL, default=o.get(CONF_WALK_NORMAL, DEFAULT_WALK_NORMAL)): WALK,
                     vol.Required(CONF_COUNT, default=o.get(CONF_COUNT, DEFAULT_COUNT)): COUNT,

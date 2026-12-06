@@ -26,6 +26,7 @@ from .const import (
     DELAY_ISSUE_MIN,
     UPCOMING_DAYS,
     DOMAIN,
+    stop_points_of,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -91,7 +92,7 @@ class VasttrafikCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         stop = self.entry.data[CONF_STOP_GID]
-        wanted = set(self.entry.data[CONF_STOP_POINTS])
+        wanted = set(stop_points_of(self.entry))
         fast = float(self.entry.options.get(CONF_WALK_FAST, DEFAULT_WALK_FAST))
         normal = float(self.entry.options.get(CONF_WALK_NORMAL, DEFAULT_WALK_NORMAL))
         count = int(self.entry.options.get(CONF_COUNT, DEFAULT_COUNT))

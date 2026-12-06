@@ -51,12 +51,13 @@
   "options": {
     "step": {
       "init": {
-        "title": "Gångtid och linjer (walking time and lines)",
+        "title": "Lägen, gångtid och linjer (walking time and lines)",
         "data": {
           "walk_fast": "Gångtid, snabbt (min) (Walking time, fast)",
           "walk_normal": "Gångtid, normalt tempo (min) (Walking time, normal)",
           "departures_shown": "Antal avgångar per läge (Departures to show)",
-          "lines": "Bara dessa linjer, valfritt (Only lines)"
+          "lines": "Bara dessa linjer, valfritt (Only lines)",
+          "stop_points": "Lägen (Platforms)"
         }
       }
     }

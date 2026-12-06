@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONF_STOP_GID, CONF_STOP_NAME, CONF_STOP_POINTS, DOMAIN
+from .const import CONF_STOP_NAME, DOMAIN, stop_points_of
 from .coordinator import VasttrafikCoordinator
 
 
@@ -20,7 +20,7 @@ async def async_setup_entry(
     coordinator: VasttrafikCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
         VasttrafikPlatformSensor(coordinator, entry, gid)
-        for gid in entry.data[CONF_STOP_POINTS]
+        for gid in stop_points_of(entry)
     )
 
 

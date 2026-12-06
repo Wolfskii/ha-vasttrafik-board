@@ -25,4 +25,9 @@ DEFAULT_COUNT = 3
 UPCOMING_DAYS = 3  # show notices that start within this many days
 DELAY_ISSUE_MIN = 5  # a departure this many minutes late counts as a disruption
 
+def stop_points_of(entry) -> list[str]:
+    """Platforms to show: options override the ones chosen at setup."""
+    return list(entry.options.get(CONF_STOP_POINTS) or entry.data[CONF_STOP_POINTS])
+
+
 CARD_URL = f"/{DOMAIN}/vasttrafik-board-card.js"
