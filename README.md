@@ -40,7 +40,10 @@ The card follows your Home Assistant language (English or Swedish). Optional `ti
 | Grey | Cancelled |
 
 ## Entities
-One sensor per platform. The state is the minutes until the next non-cancelled departure. Attributes: `departures` (time, planned, minutes, delay, cancelled, colour), `line`, `destination`, `platform`, `stop` and `traffic_situations`.
+- One **sensor per platform**: state is the minutes until the next non-cancelled departure. Attributes: `departures` (time, planned, minutes, delay, cancelled, colour), `line`, `destination`, `platform`, `stop`, `issues`, `traffic_situations`.
+- One **disruption binary sensor** per stop (`binary_sensor.<stop>_disruption`, device class *problem*): on when a departure on the board is cancelled or at least 5 minutes late, or when Västtrafik reports a traffic situation for the stop. Use it in automations or notifications. Attributes: `issues` and `traffic_situations`.
+
+The card also lists these notices under the departures.
 
 ## Traffic disruptions
 Needs your Västtrafik application to be subscribed to the *Traffic Situations v1* API (*Störning v1* in Swedish). Without it no warnings are shown (and no error is raised).

@@ -37,7 +37,7 @@ class VasttrafikPlatformSensor(CoordinatorEntity[VasttrafikCoordinator], SensorE
 
     @property
     def _board(self) -> dict[str, Any]:
-        return (self.coordinator.data or {}).get(self._gid, {})
+        return ((self.coordinator.data or {}).get("points") or {}).get(self._gid, {})
 
     @property
     def name(self) -> str:
@@ -63,5 +63,6 @@ class VasttrafikPlatformSensor(CoordinatorEntity[VasttrafikCoordinator], SensorE
             "line": b.get("line", ""),
             "destination": b.get("destination", ""),
             "departures": b.get("departures", []),
-            "traffic_situations": b.get("situations", []),
+            "issues": (self.coordinator.data or {}).get("issues", []),
+            "traffic_situations": (self.coordinator.data or {}).get("situations", []),
         }

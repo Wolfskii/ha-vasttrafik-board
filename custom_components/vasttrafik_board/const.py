@@ -22,5 +22,6 @@ DEFAULT_WALK_FAST = 3.0
 DEFAULT_WALK_NORMAL = 5.0
 DEFAULT_SCAN_INTERVAL = 60  # seconds
 DEFAULT_COUNT = 3
+DELAY_ISSUE_MIN = 5  # a departure this many minutes late counts as a disruption
 
 CARD_URL = f"/{DOMAIN}/vasttrafik-board-card.js"

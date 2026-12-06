@@ -23,6 +23,7 @@ from .const import (
     DEFAULT_WALK_NORMAL,
     CONF_COUNT,
     DEFAULT_COUNT,
+    DELAY_ISSUE_MIN,
     DOMAIN,
 )
 
@@ -46,8 +47,9 @@ def colour(minutes: int, cancelled: bool, fast: float, normal: float) -> str:
     return "green"
 
 
-class VasttrafikCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
-    """data = {stop_point_gid: {platform, line, destination, departures[], situations[]}}"""
+class VasttrafikCoordinator(DataUpdateCoordinator[dict[str, Any]]):
+    """data = {"points": {gid: {platform, line, destination, departures[]}},
+    "situations": [...], "issues": [...]}"""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, client: VasttrafikClient) -> None:
         super().__init__(
@@ -59,7 +61,7 @@ class VasttrafikCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         self.entry = entry
         self.client = client
 
-    async def _async_update_data(self) -> dict[str, dict[str, Any]]:
+    async def _async_update_data(self) -> dict[str, Any]:
         stop = self.entry.data[CONF_STOP_GID]
         wanted = set(self.entry.data[CONF_STOP_POINTS])
         fast = float(self.entry.options.get(CONF_WALK_FAST, DEFAULT_WALK_FAST))
@@ -79,6 +81,7 @@ class VasttrafikCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             raise UpdateFailed(str(err)) from err
 
         now = dt_util.now()
+        issues: list[dict[str, Any]] = []
         board: dict[str, dict[str, Any]] = {
             gid: {"platform": "", "line": "", "destination": "", "departures": []}
             for gid in wanted
@@ -104,6 +107,17 @@ class VasttrafikCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             entry["destination"] = journey.get("directionDetails", {}).get(
                 "shortDirection", journey.get("direction", "")
             )
+            if cancelled or round((est - plan).total_seconds() / 60) >= DELAY_ISSUE_MIN:
+                issues.append(
+                    {
+                        "type": "cancelled" if cancelled else "delay",
+                        "line": line,
+                        "destination": entry["destination"],
+                        "platform": entry["platform"],
+                        "planned": plan.strftime("%H:%M"),
+                        "delay": round((est - plan).total_seconds() / 60),
+                    }
+                )
             entry["departures"].append(
                 {
                     "ts": est.timestamp(),
@@ -116,12 +130,20 @@ class VasttrafikCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                 }
             )
         for entry in board.values():
-            entry["departures"] = sorted(entry["departures"], key=lambda d: d["ts"])[
-                :count
-            ]
-            entry["situations"] = [
+            entry["departures"] = sorted(entry["departures"], key=lambda d: d["ts"])[:count]
+        # Only report problems for departures that are actually on the board.
+        shown = {
+            (d["planned"], e["line"], e["platform"])
+            for e in board.values()
+            for d in e["departures"]
+        }
+        issues = [x for x in issues if (x["planned"], x["line"], x["platform"]) in shown]
+        return {
+            "points": board,
+            "issues": issues,
+            "situations": [
                 {"title": s.get("title", ""), "description": s.get("description", "")}
                 for s in situations
                 if isinstance(s, dict)
-            ]
-        return board
+            ],
+        }

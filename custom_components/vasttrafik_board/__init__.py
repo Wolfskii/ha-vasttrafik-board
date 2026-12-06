@@ -14,14 +14,14 @@ from .api import VasttrafikClient
 from .const import CARD_URL, CONF_KEY, CONF_SECRET, DOMAIN
 from .coordinator import VasttrafikCoordinator
 
-PLATFORMS = ["sensor"]
+PLATFORMS = ["sensor", "binary_sensor"]
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Serve the Lovelace card and load it automatically (no manual resource)."""
     js = Path(__file__).parent / "www" / "vasttrafik-board-card.js"
     await hass.http.async_register_static_paths([StaticPathConfig(CARD_URL, str(js), False)])
-    add_extra_js_url(hass, f"{CARD_URL}?v=0.1.1")
+    add_extra_js_url(hass, f"{CARD_URL}?v=0.1.2")
     return True
 
 
