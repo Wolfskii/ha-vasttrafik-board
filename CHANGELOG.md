@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.13
+- Destination names stay on one line: the text shrinks to fit (down to 70 %), then falls back to an ellipsis.
+- Departures use the coloured dot again; the legend keeps the person icons and now also lists "Cancelled".
+
 ## 0.1.12
 - Fix: long destination names no longer overlap the first time column; they wrap onto a second line and the time columns give up space first.
 

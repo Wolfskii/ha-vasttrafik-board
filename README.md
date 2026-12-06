@@ -63,6 +63,8 @@ In a normal dashboard column or card, leave `fullscreen` out and the board keeps
 | `mdi:walk` | Green | Plenty of time |
 | `mdi:bus-alert` | Grey | Cancelled |
 
+In the departure list the status is a coloured dot next to the number; the legend shows the matching icons.
+
 ## Entities
 - One **sensor per platform**: state is the minutes until the next non-cancelled departure. Attributes: `departures` (time, planned, minutes, delay, cancelled, colour), `line`, `destination`, `platform`, `stop`, `issues`, `traffic_situations`.
 - One **disruption binary sensor** per stop (`binary_sensor.<stop>_disruption`, device class *problem*): on when a departure on the board is cancelled or at least 5 minutes late, or when Västtrafik reports a traffic situation for the stop. Use it in automations or notifications. Attributes: `issues` and `traffic_situations`.
